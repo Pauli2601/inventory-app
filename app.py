@@ -9,12 +9,19 @@ from dotenv import load_dotenv
 load_dotenv()
 
 # Konfiguration
-DATABASE_URL = os.environ.get("DATABASE_URL")
+DATABASE_URL = os.getenv("DATABASE_URL")
 API_KEY = os.environ.get("API_KEY")
 
 if not DATABASE_URL:
     raise ValueError("DATABASE_URL ist nicht gesetzt.")
-
+@app.route("/test-db")
+def test_db():
+    try:
+        with engine.connect() as conn:
+            result = conn.execute("SELECT 1")
+            return {"success": True, "result": result.scalar()}
+    except Exception as e:
+        return {"success": False, "error": str(e)}
 engine = create_engine(DATABASE_URL, echo=False, future=True)
 Base = declarative_base()
 SessionLocal = sessionmaker(bind=engine)
